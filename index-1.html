@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#05060b">
+<title>冬日来信 · Christmas Wishes</title>
+<style>
+:root{--gold:#d9c7a0;--muted:#a9a7b2;--white:#f4f1f8}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#03040a;color:var(--white);font-family:"Georgia","Noto Serif SC","Songti SC",serif}
+body{background:radial-gradient(ellipse at 50% 56%,#18202d 0%,#090d17 35%,#03040a 76%)}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+.vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.55) 100%)}
+header{position:absolute;z-index:3;top:24px;left:4.2%;right:4.2%;display:flex;justify-content:space-between;align-items:center;font-family:Arial,sans-serif;font-size:12px;letter-spacing:.18em;color:#c6c3ca}
+.brand{font-family:"Noto Serif SC",serif;letter-spacing:.28em}
+nav{display:flex;gap:25px}
+nav button,.bottom button{border:0;background:none;color:#aaa8b2;font:inherit;cursor:pointer;letter-spacing:.12em;transition:.25s}
+nav button:hover,.bottom button:hover{color:#fff;text-shadow:0 0 12px #fff}
+.heading{position:absolute;z-index:2;top:13%;left:9%;font-size:clamp(28px,4vw,54px);font-style:italic;color:rgba(220,215,230,.17);letter-spacing:.02em;pointer-events:none}
+.subheading{position:absolute;z-index:2;top:22%;left:9.4%;font:10px Arial,sans-serif;letter-spacing:.42em;color:rgba(222,211,190,.45)}
+.center-glow{position:absolute;z-index:1;left:50%;top:56%;width:min(70vw,760px);height:min(48vw,500px);transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(142,166,205,.14),rgba(64,82,116,.045) 42%,transparent 70%);filter:blur(18px);pointer-events:none}
+.bottom{position:absolute;z-index:4;bottom:28px;left:50%;transform:translateX(-50%);display:flex;gap:8px;padding:7px 10px;border:1px solid rgba(220,220,240,.12);border-radius:3px;background:rgba(10,12,20,.38);backdrop-filter:blur(12px)}
+.bottom button{padding:9px 14px;font-size:12px}
+.bottom button.active{color:#f4e6c7;background:rgba(180,157,120,.16)}
+.signature{position:absolute;z-index:2;bottom:28px;right:4.5%;font:10px Arial,sans-serif;letter-spacing:.2em;color:rgba(220,215,225,.36)}
+.card{position:absolute;z-index:8;inset:0;display:none;align-items:center;justify-content:center;background:rgba(2,3,8,.72);backdrop-filter:blur(12px);padding:22px}
+.card.show{display:flex}
+.paper{width:min(440px,92vw);padding:42px 34px;border:1px solid rgba(218,198,157,.45);background:linear-gradient(145deg,rgba(20,24,35,.96),rgba(8,10,17,.98));text-align:center;box-shadow:0 20px 90px #000}
+.paper .eyebrow{font:10px Arial,sans-serif;letter-spacing:.35em;color:#cbb88e}
+.paper h2{font-size:30px;font-weight:400;margin:20px 0;color:#eee5d4}
+.paper p{font-size:15px;line-height:2.1;color:#c6c2c8}
+.paper .sign{margin-top:26px;font-style:italic;color:#d8c69e}
+.close{margin-top:24px;padding:9px 22px;border:1px solid rgba(220,200,160,.45);background:transparent;color:#e6dcc8;cursor:pointer;letter-spacing:.15em}
+@media(max-width:600px){header{top:18px;left:5%;right:5%}nav{gap:12px}nav button{font-size:10px}.heading{top:18%;left:7%}.subheading{top:26%;left:8%}.bottom{bottom:22px}.bottom button{padding:9px 10px;font-size:11px}.signature{display:none}}
+
+/* Smooth scene transition: the star-tree stage glides aside as wishes arrive. */
+#scene,.title,.kicker,.controls,.signature,header{transition:transform 1.05s cubic-bezier(.22,.75,.2,1),opacity .8s ease}
+body.wish-mode #scene{transform:translateX(-8vw) scale(1.04);opacity:.62}
+body.wish-mode .title,body.wish-mode .kicker,body.wish-mode .controls,body.wish-mode .signature{transform:translateX(-115vw);opacity:0}
+body.wish-mode header{transform:translateY(-12px);opacity:.25}
+.wish-screen{position:fixed;z-index:6;inset:0;display:flex;align-items:center;justify-content:center;padding:90px 22px 85px;opacity:0;visibility:hidden;transform:translateX(100%);transition:transform 1.05s cubic-bezier(.22,.75,.2,1),opacity .8s ease,visibility 0s linear 1.05s;pointer-events:none}
+.wish-screen.open{opacity:1;visibility:visible;transform:translateX(0);transition:transform 1.05s cubic-bezier(.22,.75,.2,1),opacity .8s ease;pointer-events:auto}
+.wish-inner{width:min(900px,94vw);text-align:center}
+.wish-label{font:10px Arial,sans-serif;letter-spacing:.42em;color:#c7b58f;margin-bottom:18px}
+.wish-title{font-size:clamp(27px,4vw,43px);font-weight:400;letter-spacing:.14em;margin:0 0 12px;color:#f0e9dc}
+.wish-intro{font:13px/2 "Noto Serif SC",serif;color:#aaaab5;letter-spacing:.1em;margin:0 auto 32px}
+.wish-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.wish-card{min-height:205px;padding:28px 19px 24px;border:1px solid rgba(220,210,190,.2);background:linear-gradient(145deg,rgba(29,35,49,.75),rgba(8,11,19,.72));backdrop-filter:blur(12px);box-shadow:0 16px 45px rgba(0,0,0,.18);transform:translateY(22px);opacity:0;transition:transform .8s ease,opacity .8s ease,border-color .3s ease}
+.wish-screen.open .wish-card{transform:translateY(0);opacity:1}
+.wish-screen.open .wish-card:nth-child(2){transition-delay:.12s}
+.wish-screen.open .wish-card:nth-child(3){transition-delay:.24s}
+.wish-card:hover{border-color:rgba(220,198,151,.55);transform:translateY(-5px)}
+.wish-card .num{font:10px Arial,sans-serif;letter-spacing:.3em;color:#c8b58e}
+.wish-card h3{font-size:19px;font-weight:400;letter-spacing:.12em;color:#eee5d5;margin:18px 0 13px}
+.wish-card p{font:13px/2 "Noto Serif SC",serif;color:#c2bfca;margin:0}
+.wish-sign{font:italic 14px Georgia,serif;letter-spacing:.12em;color:#d7c59f;margin-top:28px}
+.wish-actions{display:flex;justify-content:center;gap:12px;margin-top:27px}
+.wish-actions button{border:1px solid rgba(220,200,160,.34);background:rgba(20,23,33,.55);color:#e7dece;padding:11px 21px;letter-spacing:.13em;font-size:11px;backdrop-filter:blur(10px)}
+.wish-actions button.primary{background:rgba(185,157,111,.18);border-color:rgba(220,200,160,.55)}
+@media(max-width:650px){
+ .wish-screen{padding:76px 17px 76px;overflow-y:auto;align-items:flex-start}
+ .wish-inner{margin:auto 0}
+ .wish-grid{grid-template-columns:1fr;gap:9px}
+ .wish-card{min-height:0;padding:17px 16px}
+ .wish-card h3{margin:9px 0 6px;font-size:17px}
+ .wish-card p{font-size:12px;line-height:1.8}
+ .wish-intro{margin-bottom:18px}
+ .wish-sign{margin-top:16px}
+ .wish-actions{margin-top:17px}
+}
+
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas><div class="center-glow"></div><div class="vignette"></div>
+<header><div class="brand">冬日来信</div><nav><button id="navTree">圣诞树</button><button id="navWish">祝福</button><button id="navCard">贺卡</button></nav></header>
+<div class="heading">Christmas Wishes</div><div class="subheading">A LITTLE MAGIC IN WINTER</div>
+<div class="bottom"><button id="snowBtn" class="active">飘雪</button><button id="treeBtn" class="active">圣诞树</button><button id="wishBtn">祝福</button><button id="cardBtn">打开贺卡</button></div>
+<div class="signature">2510 CLASS · YOHAN ZHANG</div>
+
+<div class="wish-screen" id="wishScreen" aria-hidden="true">
+ <div class="wish-inner">
+  <div class="wish-label">A CHRISTMAS LETTER TO OUR CLASS</div>
+  <h2 class="wish-title">把冬日的祝福，送给 2510 班</h2>
+  <p class="wish-intro">愿每一份认真都有回响，愿每一个平凡的日子都闪着光。</p>
+  <div class="wish-grid">
+   <article class="wish-card"><div class="num">01 / WARMTH</div><h3>愿有温暖</h3><p>愿这个冬天，有人分享热茶，有人惦记冷暖。愿我们一路向前，也始终心怀温柔。</p></article>
+   <article class="wish-card"><div class="num">02 / COURAGE</div><h3>愿有勇气</h3><p>愿我们不惧新的挑战，不怕暂时的迷茫。把今天走稳，把明天交给努力与热爱。</p></article>
+   <article class="wish-card"><div class="num">03 / BRIGHTNESS</div><h3>愿有光芒</h3><p>愿未来的每一站都有惊喜，愿此刻并肩的同学，各自奔赴闪闪发光的远方。</p></article>
+  </div>
+  <div class="wish-sign">Merry Christmas · Yohan Zhang</div>
+  <div class="wish-actions"><button id="backTree">返回圣诞树</button><button class="primary" id="wishOpenCard">打开专属贺卡</button></div>
+ </div>
+</div>
+
+<div class="card" id="card"><div class="paper"><div class="eyebrow">MERRY CHRISTMAS · 2026</div><h2>致 2510 班的每一位同学</h2><p>愿这个冬天，有雪落在窗前，也有温暖留在心间。<br>愿我们在平凡的日子里，仍然拥有期待；<br>在新的旅程中，继续闪闪发光。</p><p class="sign">With warmest wishes,<br>Yohan Zhang</p><button class="close" id="closeCard">收起贺卡</button></div></div>
+<script>
+(()=> {
+const canvas=document.getElementById('sky'),ctx=canvas.getContext('2d');
+let w,h,dpr,flakes=[],stars=[],treeOn=true,snowOn=true,phase=0,started=0;
+function resize(){dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);make();}
+function rand(a,b){return Math.random()*(b-a)+a}
+function make(){stars=Array.from({length:Math.floor(w*h/2500)},()=>({x:rand(0,w),y:rand(0,h),r:rand(.3,1.4),a:rand(.12,.7),p:rand(0,6.28)}));flakes=Array.from({length:Math.min(230,Math.floor(w*h/4200))},()=>({x:rand(0,w),y:rand(0,h),r:rand(.5,2.1),v:rand(.25,1.15),drift:rand(-.35,.35),a:rand(.2,.85)}));}
+function glow(x,y,r,color,alpha=1){let g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${color},${alpha})`);g.addColorStop(1,`rgba(${color},0)`);ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
+function drawTree(t){
+ if(!treeOn)return;
+ const elapsed=(performance.now()-started)/1000;
+ // A fine silver filament is drawn first; then particles travel in from the galaxy and assemble.
+ const lineP=Math.min(1,elapsed/2.0);
+ const gather=Math.max(0,Math.min(1,(elapsed-1.6)/4.8));
+ const ease=gather*gather*(3-2*gather);
+ const cx=w*.5, top=h*.17, base=h*.79, H=base-top;
+ const rx=Math.min(w*.235,188), depth=.38;
+ function pathPoint(q){
+   const a=q*Math.PI*5.4-t*.08, r=rx*(.08+.92*q);
+   return {x:cx+Math.cos(a)*r,y:top+q*H+Math.sin(a)*r*depth*H*.16};
+ }
+ // The elegant spiral outline remains visible while the tree forms.
+ ctx.save();ctx.beginPath();
+ const steps=Math.max(2,Math.floor(500*lineP));
+ for(let i=0;i<=steps;i++){let q=i/500,pt=pathPoint(q);if(i===0)ctx.moveTo(pt.x,pt.y);else ctx.lineTo(pt.x,pt.y)}
+ ctx.strokeStyle='rgba(220,230,248,.78)';ctx.lineWidth=1.15;ctx.shadowColor='#c6dcff';ctx.shadowBlur=13;ctx.stroke();ctx.restore();
+
+ const total=5600, visible=Math.floor(total*Math.max(.08,ease));
+ for(let i=0;i<visible;i++){
+   // Stable pseudo-random coordinates: particles begin along wide galactic spiral arms.
+   const q=randStable(i*3+1), ang=randStable(i*3+2)*Math.PI*2;
+   const fullness=Math.sqrt(q), radius=rx*(.035+.965*q)*(.72+.28*Math.sin(ang*3+q*8));
+   const x0=Math.cos(ang)*radius, z0=Math.sin(ang)*radius;
+   const y0=top+q*H;
+   const rot=t*.12, tx=x0*Math.cos(rot)-z0*Math.sin(rot), tz=x0*Math.sin(rot)+z0*Math.cos(rot);
+   const perspective=1+tz/(rx*2.8);
+   const targetX=cx+tx*perspective, targetY=y0+tz*depth*.34;
+   // Spiral source positions around the tree; each point visibly streams inward as the tree forms.
+   const sourceA=ang+q*5.4+t*(.10+q*.06), sourceR=rx*(1.55+randStable(i+81)*1.15);
+   const sourceX=cx+Math.cos(sourceA)*sourceR;
+   const sourceY=top+H*(.08+randStable(i+91)*.84)+Math.sin(sourceA)*sourceR*.27;
+   const swirl=Math.sin((1-ease)*Math.PI*3+q*12+i*.025)*rx*.055*(1-ease);
+   const px=sourceX+(targetX-sourceX)*ease+swirl;
+   const py=sourceY+(targetY-sourceY)*ease+Math.cos((1-ease)*Math.PI*3+q*12+i*.025)*swirl*.55;
+   const tw=.25+.75*(.5+.5*Math.sin(t*1.65+i*1.91));
+   const alpha=(.1+.64*tw)*(1-q*.3)*(0.48+ease*.52);
+   const size=(.4+randStable(i+77)*1.45)*(1+tz/(rx*5));
+   ctx.fillStyle=`rgba(${194+Math.floor(tw*60)},${209+Math.floor(tw*44)},${232+Math.floor(tw*22)},${alpha})`;
+   ctx.beginPath();ctx.arc(px,py,size,0,Math.PI*2);ctx.fill();
+   if(i%37===0)glow(px,py,7+tw*6,'177,204,247',.19);
+ }
+ // A few fine curved silver filaments give the particle tree a sculptural, layered depth.
+ ctx.save();ctx.globalAlpha=.27*ease;ctx.strokeStyle='#c1d1e8';ctx.lineWidth=.75;
+ for(let k=0;k<15;k++){let q=(k+1)/16,y=top+q*H,r=rx*q*.94;ctx.beginPath();ctx.ellipse(cx,y,r,r*.2,-.08,Math.PI,Math.PI*2);ctx.stroke()}
+ ctx.restore();
+ // Discreet ornaments and the bright star at the crown.
+ for(let j=0;j<17;j++){let q=(j+.5)/17,a=j*2.4+t*.12,r=rx*q*.78,x=cx+Math.cos(a)*r,y=top+q*H+Math.sin(a)*r*.16;let col=j%3===0?'232,194,130':j%3===1?'177,82,105':'213,226,246';glow(x,y,10,col,.45*ease);ctx.fillStyle=`rgba(${col},${.95*ease})`;ctx.beginPath();ctx.arc(x,y,2.0,0,Math.PI*2);ctx.fill()}
+ if(ease>.18){let sx=cx,sy=top-9;glow(sx,sy,45,'207,225,255',ease*.95);ctx.save();ctx.translate(sx,sy);ctx.rotate(t*.1);ctx.beginPath();for(let i=0;i<8;i++){let a=i*Math.PI/4-Math.PI/2,r=i%2===0?12:3.2;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.closePath();ctx.fillStyle='#f7f8ff';ctx.shadowColor='#c7dcff';ctx.shadowBlur=25;ctx.fill();ctx.restore()}
+}
+function randStable(i){let x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+function randRadius(i,s){return (.35+randStable(i+71)*1.15)*Math.max(.65,s)}
+function frame(){phase+=.006;ctx.clearRect(0,0,w,h);
+stars.forEach(s=>{let a=s.a*(.65+.35*Math.sin(phase*2+s.p));ctx.fillStyle=`rgba(220,229,245,${a})`;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill()});
+if(snowOn){flakes.forEach(f=>{f.y+=f.v;f.x+=f.drift+Math.sin(phase+f.y*.01)*.18;if(f.y>h+4){f.y=-5;f.x=rand(0,w)}if(f.x<0)f.x=w;if(f.x>w)f.x=0;ctx.fillStyle=`rgba(238,243,255,${f.a})`;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill()})}
+drawGalaxy(phase);drawTree(phase);requestAnimationFrame(frame)}
+started=performance.now();resize();addEventListener('resize',resize);frame();
+const card=document.getElementById('card');function openCard(){card.classList.add('show')}function closeCard(){card.classList.remove('show')}
+document.getElementById('cardBtn').onclick=openCard;document.getElementById('navCard').onclick=openCard;document.getElementById('closeCard').onclick=closeCard;
+
+const wishScreen=document.getElementById('wishScreen');
+function showWishes(){document.body.classList.add('wish-mode');wishScreen.classList.add('open');wishScreen.setAttribute('aria-hidden','false')}
+function hideWishes(){document.body.classList.remove('wish-mode');wishScreen.classList.remove('open');wishScreen.setAttribute('aria-hidden','true')}
+document.getElementById('wishBtn').onclick=showWishes;
+document.getElementById('navWish').onclick=showWishes;
+document.getElementById('backTree').onclick=hideWishes;
+document.getElementById('wishOpenCard').onclick=openCard;
+
+document.getElementById('treeBtn').onclick=e=>{treeOn=!treeOn;e.currentTarget.classList.toggle('active',treeOn);if(treeOn)started=performance.now()};
+document.getElementById('navTree').onclick=()=>{hideWishes();treeOn=true;started=performance.now();document.getElementById('treeBtn').classList.add('active')};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeCard();hideWishes()}});
+document.getElementById('snowBtn').onclick=e=>{snowOn=!snowOn;e.currentTarget.classList.toggle('active',snowOn)};
+})();
+</script>
+</body></html>
